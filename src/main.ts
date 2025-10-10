@@ -454,8 +454,7 @@ export async function run(): Promise<void> {
     core.endGroup();
 
     const outputFile = path.join(workingDirectory, 'output.json');
-    const outputFileHtml = path.join(workingDirectory, 'output.html');
-    let promptfooArgs = ['eval', '-c', configPath, '-o', outputFile, '-o', outputFileHtml];
+    let promptfooArgs = ['eval', '-c', configPath, '-o', outputFile];
     if (!useConfigPrompts && promptFiles.length > 0) {
       promptfooArgs = promptfooArgs.concat(['--prompts', ...promptFiles]);
     }
