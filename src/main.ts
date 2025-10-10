@@ -223,8 +223,6 @@ export async function run(): Promise<void> {
 
     const event = github.context.eventName;
     let changedFiles = '';
-    let baseRef: string | undefined;
-    let headRef: string | undefined;
     let isPullRequest = false;
     let pullRequestNumber: number | undefined;
 
@@ -237,35 +235,8 @@ export async function run(): Promise<void> {
       isPullRequest = true;
       pullRequestNumber = pullRequest.number;
 
-      // Get list of changed files in PR
-      baseRef = pullRequest.base.ref;
-      headRef = pullRequest.head.ref;
-
-      if (!baseRef || !headRef) {
-        throw new Error(
-          'Unable to determine base or head references from pull request',
-        );
-      }
-
-      // Validate baseRef and headRef to prevent option injection
-      validateGitRef(baseRef);
-      validateGitRef(headRef);
-
-      await gitInterface.fetch(['--', 'origin', baseRef]);
-      const baseFetchHead = (
-        await gitInterface.revparse(['FETCH_HEAD'])
-      ).trim();
-
-      await gitInterface.fetch(['--', 'origin', headRef]);
-      const headFetchHead = (
-        await gitInterface.revparse(['FETCH_HEAD'])
-      ).trim();
-
-      changedFiles = await gitInterface.diff([
-        '--name-only',
-        baseFetchHead,
-        headFetchHead,
-      ]);
+      // This code here somehow was getting stuck on "Getting changed files" forever.
+      // Removing it as it is not necessary. We rely on GitHub's own detection of changed files.
     } else if (event === 'workflow_dispatch') {
       core.info('Running in workflow_dispatch mode');
 
