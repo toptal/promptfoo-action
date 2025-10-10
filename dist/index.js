@@ -231,8 +231,6 @@ function run() {
             core.setSecret(githubToken);
             const event = github.context.eventName;
             let changedFiles = '';
-            let baseRef;
-            let headRef;
             let isPullRequest = false;
             let pullRequestNumber;
             // Handle different event types
@@ -243,24 +241,8 @@ function run() {
                 }
                 isPullRequest = true;
                 pullRequestNumber = pullRequest.number;
-                // Get list of changed files in PR
-                baseRef = pullRequest.base.ref;
-                headRef = pullRequest.head.ref;
-                if (!baseRef || !headRef) {
-                    throw new Error('Unable to determine base or head references from pull request');
-                }
-                // Validate baseRef and headRef to prevent option injection
-                validateGitRef(baseRef);
-                validateGitRef(headRef);
-                yield gitInterface.fetch(['--', 'origin', baseRef]);
-                const baseFetchHead = (yield gitInterface.revparse(['FETCH_HEAD'])).trim();
-                yield gitInterface.fetch(['--', 'origin', headRef]);
-                const headFetchHead = (yield gitInterface.revparse(['FETCH_HEAD'])).trim();
-                changedFiles = yield gitInterface.diff([
-                    '--name-only',
-                    baseFetchHead,
-                    headFetchHead,
-                ]);
+                // This code here somehow was getting stuck on "Getting changed files" forever.
+                // Removing it as it is not necessary. We rely on GitHub's own detection of changed files.
             }
             else if (event === 'workflow_dispatch') {
                 core.info('Running in workflow_dispatch mode');
@@ -403,8 +385,7 @@ function run() {
             yield (0, cache_1.logCacheMetrics)(cacheDir);
             core.endGroup();
             const outputFile = path.join(workingDirectory, 'output.json');
-            const outputFileHtml = path.join(workingDirectory, 'output.html');
-            let promptfooArgs = ['eval', '-c', configPath, '-o', outputFile, '-o', outputFileHtml];
+            let promptfooArgs = ['eval', '-c', configPath, '-o', outputFile];
             if (!useConfigPrompts && promptFiles.length > 0) {
                 promptfooArgs = promptfooArgs.concat(['--prompts', ...promptFiles]);
             }
